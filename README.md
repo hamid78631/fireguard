@@ -249,6 +249,25 @@ Ces fichiers sont **trop lourds pour Git**. Voici où les trouver et **où exact
 | `data/dfire/D-Fire/test/images` | **4 306** |
 | `data/dfire/D-Fire/test/labels` | **4 306** |
 
+5. Générer les listes d'entraînement et de validation :
+
+```powershell
+python -m src.make_split
+```
+
+Résultat attendu :
+
+```
+train_fold1.txt : 13776 images
+val_fold1.txt : 3445 images
+Images en commun entre train et val : 0 (attendu : 0)
+Total : 17221 (attendu : 17221)
+```
+
+Les deux fichiers sont créés dans `data/dfire/D-Fire/`. Chaque ligne est un chemin `./train/images/<nom>.jpg`, relatif au dossier `D-Fire` : c'est ce que lit `configs/dfire.yaml`.
+
+**Pourquoi ce découpage ?** Le dossier `train` de D-Fire n'a pas de jeu de validation séparé. Les auteurs fournissent 5 découpages train/val officiels (« 5-fold cross validation ») : on utilise le **pli 1**. Le dossier `test` (4 306 images) n'est **jamais** utilisé pendant l'entraînement ; il sert uniquement à l'évaluation finale.
+
 **Statistiques du dataset** (obtenues avec `python -m src.dataset_check`) :
 
 | | Train | Test |
@@ -259,22 +278,47 @@ Ces fichiers sont **trop lourds pour Git**. Voici où les trouver et **où exact
 
 ### 6.2 Dossier Google Drive partagé
 
-Un dossier Drive unique, **`FireGuard`**, partagé avec les 4 membres. Lien : **_à compléter par le propriétaire du dépôt_**.
+Un dossier Drive unique, **`Fireguard`** (attention à la casse : `g` minuscule), créé par P1 et partagé avec les 4 membres. Lien : **_à compléter par P1_**.
 
 ```
-FireGuard (Google Drive)/
+Fireguard (Google Drive)/
 ├── datasets/     D-Fire.zip + train_fold1.txt + val_fold1.txt + dfire.yaml  (pour Colab)
-├── models/       tous les modèles entraînés (voir 6.3)
+├── models/       tous les modèles entraînés (voir 6.3), dont fireguard_v1_yolo11n_e30.pt
 ├── videos/       les vidéos de test, avec les MÊMES sous-dossiers que data/videos/
 └── runs/         résultats bruts des entraînements Colab
+    ├── v1_yolo11n_e30/         entraînement v1 (courbes, poids, results.csv)
+    └── v1_yolo11n_e30_test/    évaluation v1 sur le test set
 ```
+
+> **Utiliser le dossier partagé dans Colab :** un dossier partagé apparaît dans « Partagés avec moi », pas dans « Mon Drive ». Faire un clic droit sur `Fireguard` → **Organiser → Ajouter un raccourci** → **Mon Drive**. Le chemin `/content/drive/MyDrive/Fireguard` du notebook fonctionne alors aussi chez toi.
 
 ### 6.3 Modèles
 
 - Le modèle **de référence** utilisé par le pipeline s'appelle toujours **`models/fireguard_best.pt`**.
-- Chaque modèle entraîné est archivé sur le Drive avec ce nom : `fireguard_v<numéro>_<architecture>_e<epochs>.pt`, par exemple `fireguard_v1_yolo11n_e50.pt`.
+- Chaque modèle entraîné est archivé sur le Drive avec ce nom : `fireguard_v<numéro>_<architecture>_e<epochs>.pt`, par exemple `fireguard_v1_yolo11n_e30.pt`.
 - Quand P1 annonce un nouveau modèle de référence, chacun le télécharge depuis le Drive et le **renomme** en `models/fireguard_best.pt`.
 - Le fichier utilisé est défini par la variable `MODEL_PATH` dans `.env`.
+
+**Modèle de référence actuel : `fireguard_v1_yolo11n_e30.pt`** (détails et résultats au §6.5). Pour l'installer :
+
+1. Sur le Drive, dans `Fireguard/models/`, télécharger `fireguard_v1_yolo11n_e30.pt` (5,5 Mo).
+2. Depuis la racine du projet :
+
+```powershell
+Move-Item "$env:USERPROFILE\Downloads\fireguard_v1_yolo11n_e30.pt" models\
+```
+
+```powershell
+Copy-Item models\fireguard_v1_yolo11n_e30.pt models\fireguard_best.pt
+```
+
+3. Vérifier :
+
+```powershell
+python -c "from ultralytics import YOLO; print(YOLO('models/fireguard_best.pt').names)"
+```
+
+Résultat attendu : `{0: 'smoke', 1: 'fire'}`. Si tu vois une liste de 80 classes (`person`, `car`…), c'est le modèle COCO et non celui de FireGuard.
 
 ### 6.4 Vidéos de test
 
@@ -283,6 +327,58 @@ FireGuard (Google Drive)/
 - **Nom des fichiers :** `<categorie>_<numéro sur 2 chiffres>_<description>.mp4`, en minuscules, sans espaces ni accents. Exemples : `fire_01_cuisine.mp4`, `negative_03_coucher_soleil.mp4`.
 - **Qualité :** 720p maximum, et durée entre 10 secondes et 2 minutes.
 - **Objectif minimum :** 10 vidéos `fire`, 5 vidéos `smoke`, 10 vidéos `negative`.
+
+### 6.5 Modèle de référence v1 : résultats et limites (P1)
+
+| Élément | Valeur |
+|---|---|
+| Fichier | `fireguard_v1_yolo11n_e30.pt`, installé en `models/fireguard_best.pt` (§6.3) |
+| Architecture | YOLO11n (2,6 millions de paramètres), fine-tuné à partir des poids COCO (`yolo11n.pt`) |
+| Données | D-Fire, pli 1 : 13 776 images d'entraînement, 3 445 de validation (§6.1) |
+| Entraînement | 30 epochs, images 640 px, batch 32, `seed=0`, optimiseur choisi automatiquement (AdamW) ; 1 h 53 sur GPU Tesla T4 (Colab) |
+| Meilleure epoch | la 30e (le score progressait encore ; l'arrêt anticipé `patience=10` ne s'est pas déclenché) |
+| Résultats bruts | Drive : `runs/v1_yolo11n_e30/` (entraînement) et `runs/v1_yolo11n_e30_test/` (test) |
+| Figures pour le rapport | `docs/figures/v1_*.png` / `.jpg` |
+
+**Résultats sur le test set** (4 302 images jamais vues pendant l'entraînement ; YOLO en ignore 4 dont les annotations sortent de l'image) :
+
+| Classe | Précision | Rappel | mAP50 | mAP50-95 |
+|---|---|---|---|---|
+| **all** | 0.741 | 0.672 | **0.742** | 0.421 |
+| smoke | 0.799 | 0.734 | 0.803 | 0.486 |
+| fire | 0.684 | 0.609 | 0.680 | 0.355 |
+
+Les scores de validation sont presque identiques (mAP50 = 0.748) : le modèle **généralise** sur des images nouvelles, il n'a pas appris le jeu de validation par cœur.
+
+**Seuil de confiance recommandé : `CONF_THRESHOLD=0.30`** (déjà dans `.env.example`).
+
+- Il a été choisi sur la **validation**, au sommet de la courbe F1-confiance : F1 = 0.71 à 0.305. On ne l'a **pas** choisi sur le test, pour ne pas fausser l'évaluation finale.
+- Entre 0.25 et 0.40 la courbe est plate : la valeur exacte n'est pas critique.
+- À 0.5, le F1 du feu baisse nettement (environ 0.65 → 0.56), car le modèle donne souvent au feu une confiance moyenne (0.3 à 0.5).
+
+**Limites connues (à lire par P2 et P4) :**
+
+- La **fumée** est mieux détectée que le **feu** (mAP50 0.80 contre 0.68) : les flammes forment souvent plusieurs petits foyers aux contours flous.
+- Sur **une image isolée**, le modèle rate environ 1 objet sur 3 (rappel 0.67) et environ 1 détection sur 4 est fausse (précision 0.74). C'est le **filtre temporel** de P2, sur plusieurs images consécutives, qui rend le système fiable.
+- **Changement de domaine :** le modèle a appris sur de grands feux, surtout en extérieur. Une **flamme de briquet**, ou une **vidéo de feu filmée sur un écran** par la webcam, ne sont **pas détectées**. Pour tester, utiliser des **fichiers vidéo** (§6.4).
+- Vérification sur une vraie vidéo (feu de forêt, Pexels) : feu détecté sur 42 images testées sur 44 (confiance moyenne 0.44), fumée sur 44 sur 44.
+
+**Réentraîner ou reproduire avec le notebook** `notebooks/train_colab.ipynb` :
+
+1. Prérequis : le dossier Drive `Fireguard/datasets/` (§6.2), avec un raccourci dans « Mon Drive ».
+2. Sur https://colab.research.google.com : **Fichier → Importer un notebook** → choisir `notebooks/train_colab.ipynb`.
+3. **Exécution → Modifier le type d'exécution → GPU T4.**
+4. Exécuter les cellules **dans l'ordre, une par une**. Ne pas utiliser « Tout exécuter » si le modèle existe déjà : l'entraînement dure environ 2 h.
+5. Si la session est coupée pendant l'entraînement : relancer les cellules de préparation (GPU, Drive, données, yaml, `pip install`), puis, à la place de la cellule d'entraînement :
+
+```python
+from ultralytics import YOLO
+
+model = YOLO(f"{DRIVE_DIR}/runs/v1_yolo11n_e30/weights/last.pt")
+model.train(resume=True)
+```
+
+`last.pt` est enregistré sur le Drive à chaque fin d'epoch : l'entraînement reprend à l'epoch suivante.
 
 ---
 
@@ -301,10 +397,11 @@ FireGuard (Google Drive)/
 - [x] Écrire `src/make_split.py` (génère `train_fold1.txt` et `val_fold1.txt` à partir du pli 1).
 - [x] Écrire `configs/dfire.yaml`.
 - [x] Créer le dossier Drive `datasets/` et y envoyer le zip, les deux listes et le yaml.
-- [ ] Écrire `notebooks/train_colab.ipynb` (extraction, entraînement, sauvegarde sur le Drive).
+- [x] Écrire `notebooks/train_colab.ipynb` (extraction, entraînement, sauvegarde sur le Drive).
 - [ ] *(Facultatif, non exigé par l'énoncé — reporté)* Entraîner une 2ᵉ configuration (par exemple yolo11s) et la comparer à la v1. À faire seulement s'il reste du temps à la fin.
-- [x] Évaluer sur le **test set** : précision, rappel, mAP50, mAP50-95 **par classe**, matrice de confusion. (v1 faite ; à refaire pour la v2.)
-- [ ] Publier `fireguard_best.pt` sur le Drive et l'annoncer à l'équipe.
+- [x] Évaluer sur le **test set** : précision, rappel, mAP50, mAP50-95 **par classe**, matrice de confusion (résultats au §6.5).
+- [x] Choisir le seuil de confiance sur la validation (courbe F1) : `CONF_THRESHOLD=0.30`.
+- [ ] Publier le modèle sur le Drive (✅ fait : `models/fireguard_v1_yolo11n_e30.pt`), **partager le dossier** et l'annoncer à l'équipe.
 - [ ] Copier les courbes utiles dans `docs/figures/`.
 - **Rapport :** sections « Données » et « Modèle ».
 
@@ -318,7 +415,7 @@ FireGuard (Google Drive)/
 - [ ] `src/pipeline/event_store.py` : table SQLite du §8.4.
 - [ ] `src/pipeline/publisher.py` : publication MQTT du §8.3.
 - [ ] `src/pipeline/run.py` : assemble le tout.
-- [ ] Démarrer **tout de suite** avec `models/yolo11n.pt`, puis passer à `fireguard_best.pt` quand P1 le livre (simple changement de `MODEL_PATH`).
+- [ ] Utiliser le modèle FireGuard **livré par P1** : l'installer en `models/fireguard_best.pt` (§6.3) et garder `CONF_THRESHOLD=0.30`. Lire les **limites du modèle** au §6.5 avant de régler le filtre temporel. (`models/yolo11n.pt` reste utilisable pour développer sans le Drive.)
 - **Rapport :** section « Logique anti-fausses alertes ».
 
 ### P3 — API, MQTT, Docker
@@ -498,7 +595,7 @@ git switch -c feat/nom-de-la-tache
 | 1 | Environnement, venv, Git | Tous | ✅ fait |
 | 2 | Lecture vidéo OpenCV (`video_reader.py`) | Tous | ✅ fait |
 | 3 | Première détection YOLO COCO (`detect_demo.py`) | Tous | ✅ fait |
-| 4 | Dataset, entraînement, métriques | P1 | 🔄 en cours (v1 yolo11n : test mAP50 0.742, seuil 0.30 ; notebook et figures à faire) |
+| 4 | Dataset, entraînement, métriques | P1 | 🔄 presque fini : modèle v1 livré (test mAP50 0.742, seuil 0.30, voir §6.5) ; figures et partage du Drive à faire |
 | 5 | Filtre temporel + cooldown | P2 | ⏳ à faire |
 | 6 | Preuves + journal SQLite | P2 | ⏳ à faire |
 | 7 | API FastAPI | P3 | ⏳ à faire |
@@ -543,6 +640,11 @@ Une tâche est terminée seulement si **toutes** ces conditions sont remplies :
 | `ModuleNotFoundError: ultralytics` | Le venv n'est pas activé | `.\.venv\Scripts\Activate.ps1` |
 | « Impossible d'ouvrir la source : 0 » | La webcam est utilisée par une autre application | Fermer Teams, Zoom, etc. |
 | La vidéo défile trop vite | La boucle lit les images aussi vite que possible | Normal ; YOLO ralentit la boucle |
+| Le modèle ne détecte rien avec la webcam (briquet, vidéo filmée sur un écran) | Changement de domaine : le modèle a appris sur de grands feux en extérieur (§6.5) | Tester avec un **fichier vidéo** (§6.4) |
+| Colab : `No module named 'ultralytics'` ou `name 'DRIVE_DIR' is not defined` | La session Colab a été réinitialisée (inactivité, durée maximale, quota) : tout ce qui n'est pas sur le Drive est effacé | Relancer les cellules de préparation dans l'ordre : GPU, Drive, données, yaml, `pip install` |
+| Colab : `missing path '/content/D-fire/...'` | Faute de casse : Linux distingue `D-fire` et `D-Fire` | Vérifier `path: /content/D-Fire` dans le yaml |
+| Colab : la progression de l'entraînement ne s'affiche plus | L'onglet a été rechargé ou le PC s'est mis en veille : l'affichage est perdu, pas le calcul | Ne pas arrêter la cellule ; vérifier sur le Drive que `runs/<nom>/results.csv` grandit (une ligne par epoch) |
+| Test rapide avec `fraction=0.1` : `Instances 0` et mAP ≈ 0 | `fraction` prend les **premières** images de la liste triée (presque toutes sans objet), pas un échantillon au hasard | Ne pas juger un modèle sur `fraction` ; entraîner sur 100 % des images |
 
 ---
 
