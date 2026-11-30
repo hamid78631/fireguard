@@ -96,7 +96,7 @@ fireguard/
 ├── docker-compose.yml           ✅  👤 P3 (à créer, étape 8)
 │
 ├── configs/                     ✅  fichiers de configuration
-│   └── dfire.yaml               ✅  👤 P1  dataset pour YOLO (à créer)
+│   └── dfire.yaml               ✅  👤 P1  dataset pour YOLO
 │
 ├── data/
 │   ├── dfire/                   🚫  dataset D-Fire extrait (voir §6.1)
@@ -124,7 +124,7 @@ fireguard/
 │   ├── video_reader.py              démo étape 2 (lecture vidéo)
 │   ├── detect_demo.py               démo étape 3 (YOLO COCO)
 │   ├── dataset_check.py         👤 P1  statistiques et vérification des labels
-│   ├── make_split.py            👤 P1  génération train/val (à créer)
+│   ├── make_split.py            👤 P1  génération train/val
 │   ├── common/                  👤 P2 + relecture P3  code partagé
 │   │   ├── config.py                lecture du .env
 │   │   └── schemas.py               format de l'événement (§8.2)
@@ -297,13 +297,13 @@ FireGuard (Google Drive)/
 
 ### P1 — Modèle de vision
 
-- [ ] Vérifier visuellement le sens des classes 0 et 1 avec `dataset_check.py`, puis mettre à jour le §8.1.
-- [ ] Écrire `src/make_split.py` (génère `train_fold1.txt` et `val_fold1.txt` à partir du pli 1).
-- [ ] Écrire `configs/dfire.yaml`.
-- [ ] Créer le dossier Drive `datasets/` et y envoyer le zip, les deux listes et le yaml.
+- [x] Vérifier visuellement le sens des classes 0 et 1 avec `dataset_check.py`, puis mettre à jour le §8.1.
+- [x] Écrire `src/make_split.py` (génère `train_fold1.txt` et `val_fold1.txt` à partir du pli 1).
+- [x] Écrire `configs/dfire.yaml`.
+- [x] Créer le dossier Drive `datasets/` et y envoyer le zip, les deux listes et le yaml.
 - [ ] Écrire `notebooks/train_colab.ipynb` (extraction, entraînement, sauvegarde sur le Drive).
-- [ ] Entraîner **au moins 2 configurations** (par exemple yolo11n et yolo11s, ou deux nombres d'epochs) et les comparer.
-- [ ] Évaluer sur le **test set** : précision, rappel, mAP50, mAP50-95 **par classe**, matrice de confusion.
+- [ ] *(Facultatif, non exigé par l'énoncé — reporté)* Entraîner une 2ᵉ configuration (par exemple yolo11s) et la comparer à la v1. À faire seulement s'il reste du temps à la fin.
+- [x] Évaluer sur le **test set** : précision, rappel, mAP50, mAP50-95 **par classe**, matrice de confusion. (v1 faite ; à refaire pour la v2.)
 - [ ] Publier `fireguard_best.pt` sur le Drive et l'annoncer à l'équipe.
 - [ ] Copier les courbes utiles dans `docs/figures/`.
 - **Rapport :** sections « Données » et « Modèle ».
@@ -352,7 +352,7 @@ FireGuard (Google Drive)/
 | `0` | `smoke` |
 | `1` | `fire` |
 
-> ⚠️ **À confirmer par P1** avec la vérification visuelle (`python -m src.dataset_check`). Les statistiques vont dans ce sens : environ 1,1 boîte par image pour la classe 0 (un panache), environ 2,5 pour la classe 1 (plusieurs foyers). Mais ce n'est pas une preuve. Retirer cet avertissement une fois la vérification faite.
+> ✅ **Vérifié visuellement par P1** avec `python -m src.dataset_check` : les boîtes de la classe 0 entourent la fumée, celles de la classe 1 entourent les flammes. Les statistiques concordent : environ 1,1 boîte par image pour la classe 0 (un panache), environ 2,5 pour la classe 1 (plusieurs foyers).
 
 ### 8.2 Événement d'alerte (JSON)
 
@@ -498,7 +498,7 @@ git switch -c feat/nom-de-la-tache
 | 1 | Environnement, venv, Git | Tous | ✅ fait |
 | 2 | Lecture vidéo OpenCV (`video_reader.py`) | Tous | ✅ fait |
 | 3 | Première détection YOLO COCO (`detect_demo.py`) | Tous | ✅ fait |
-| 4 | Dataset, entraînement, métriques | P1 | 🔄 en cours (dataset vérifié, split à faire) |
+| 4 | Dataset, entraînement, métriques | P1 | 🔄 en cours (v1 yolo11n : test mAP50 0.742, seuil 0.30 ; notebook et figures à faire) |
 | 5 | Filtre temporel + cooldown | P2 | ⏳ à faire |
 | 6 | Preuves + journal SQLite | P2 | ⏳ à faire |
 | 7 | API FastAPI | P3 | ⏳ à faire |
