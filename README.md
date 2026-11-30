@@ -302,7 +302,7 @@ FireGuard (Google Drive)/
 - [x] Écrire `configs/dfire.yaml`.
 - [x] Créer le dossier Drive `datasets/` et y envoyer le zip, les deux listes et le yaml.
 - [ ] Écrire `notebooks/train_colab.ipynb` (extraction, entraînement, sauvegarde sur le Drive).
-- [ ] Entraîner **au moins 2 configurations** (par exemple yolo11n et yolo11s, ou deux nombres d'epochs) et les comparer.
+- [ ] *(Facultatif, non exigé par l'énoncé — reporté)* Entraîner une 2ᵉ configuration (par exemple yolo11s) et la comparer à la v1. À faire seulement s'il reste du temps à la fin.
 - [x] Évaluer sur le **test set** : précision, rappel, mAP50, mAP50-95 **par classe**, matrice de confusion. (v1 faite ; à refaire pour la v2.)
 - [ ] Publier `fireguard_best.pt` sur le Drive et l'annoncer à l'équipe.
 - [ ] Copier les courbes utiles dans `docs/figures/`.
@@ -498,7 +498,7 @@ git switch -c feat/nom-de-la-tache
 | 1 | Environnement, venv, Git | Tous | ✅ fait |
 | 2 | Lecture vidéo OpenCV (`video_reader.py`) | Tous | ✅ fait |
 | 3 | Première détection YOLO COCO (`detect_demo.py`) | Tous | ✅ fait |
-| 4 | Dataset, entraînement, métriques | P1 | 🔄 en cours (v1 yolo11n : test mAP50 0.742 ; v2 et notebook à faire) |
+| 4 | Dataset, entraînement, métriques | P1 | 🔄 en cours (v1 yolo11n : test mAP50 0.742, seuil 0.30 ; notebook et figures à faire) |
 | 5 | Filtre temporel + cooldown | P2 | ⏳ à faire |
 | 6 | Preuves + journal SQLite | P2 | ⏳ à faire |
 | 7 | API FastAPI | P3 | ⏳ à faire |
