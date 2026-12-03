@@ -407,15 +407,15 @@ model.train(resume=True)
 
 ### P2 — Pipeline de détection
 
-- [ ] `src/common/config.py` : lecture du `.env`.
+- [x] `src/common/config.py` : lecture du `.env`.
 - [ ] `src/common/schemas.py` : l'événement du §8.2, **relu par P3 et P4**.
-- [ ] `src/pipeline/detector.py` : renvoie les détections d'une image.
-- [ ] `src/pipeline/temporal_filter.py` : fenêtre glissante N sur M + cooldown. **Avec des tests dans `tests/`.**
-- [ ] `src/pipeline/evidence.py` : image annotée + clip (quelques secondes avant et après).
-- [ ] `src/pipeline/event_store.py` : table SQLite du §8.4.
-- [ ] `src/pipeline/publisher.py` : publication MQTT du §8.3.
-- [ ] `src/pipeline/run.py` : assemble le tout.
-- [ ] Utiliser le modèle FireGuard **livré par P1** : l'installer en `models/fireguard_best.pt` (§6.3) et garder `CONF_THRESHOLD=0.30`. Lire les **limites du modèle** au §6.5 avant de régler le filtre temporel. (`models/yolo11n.pt` reste utilisable pour développer sans le Drive.)
+- [x] `src/pipeline/detector.py` : renvoie les détections d'une image.
+- [x] `src/pipeline/temporal_filter.py` : fenêtre glissante N sur M + cooldown. **Avec des tests dans `tests/`.**
+- [x] `src/pipeline/evidence.py` : image annotée + clip (quelques secondes avant et après).
+- [x] `src/pipeline/event_store.py` : table SQLite du §8.4.
+- [x] `src/pipeline/publisher.py` : publication MQTT du §8.3.
+- [x] `src/pipeline/run.py` : assemble le tout.
+- [x]Utiliser le modèle FireGuard **livré par P1** : l'installer en `models/fireguard_best.pt` (§6.3) et garder `CONF_THRESHOLD=0.30`. Lire les **limites du modèle** au §6.5 avant de régler le filtre temporel. (`models/yolo11n.pt` reste utilisable pour développer sans le Drive.)
 - **Rapport :** section « Logique anti-fausses alertes ».
 
 ### P3 — API, MQTT, Docker
@@ -596,8 +596,8 @@ git switch -c feat/nom-de-la-tache
 | 2 | Lecture vidéo OpenCV (`video_reader.py`) | Tous | ✅ fait |
 | 3 | Première détection YOLO COCO (`detect_demo.py`) | Tous | ✅ fait |
 | 4 | Dataset, entraînement, métriques | P1 | 🔄 presque fini : modèle v1 livré (test mAP50 0.742, seuil 0.30, voir §6.5) ; figures et partage du Drive à faire |
-| 5 | Filtre temporel + cooldown | P2 | ⏳ à faire |
-| 6 | Preuves + journal SQLite | P2 | ⏳ à faire |
+| 5 | Filtre temporel + cooldown | P2 | ✅ fait : 9 tests ; valeurs finales de N et M à fixer avec P4 (voir §6.5) |
+| 6 | Preuves + journal SQLite | P2 | ✅ fait : image + clip, SQLite du §8.4 ; MQTT testé sans broker, test avec Mosquitto à l'intégration |
 | 7 | API FastAPI | P3 | ⏳ à faire |
 | 8 | MQTT + Docker Compose | P3 | ⏳ à faire |
 | 9 | n8n + Telegram/email | P4 | ⏳ à faire |
