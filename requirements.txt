@@ -6,12 +6,16 @@
 ultralytics==8.4.216
 opencv-python==5.1.0.95
 
+
 # --- API (P3) : à décommenter quand l'étape 7 démarre ---
 # fastapi
 # uvicorn[standard]
 
 # --- MQTT (P2, P3) : à décommenter quand l'étape 8 démarre ---
-# paho-mqtt
+
+pytest==9.2.0
+paho-mqtt==2.2.0
 
 # --- Configuration ---
-# python-dotenv
+
+python-dotenv==1.2.4
