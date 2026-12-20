@@ -1,0 +1,217 @@
+{
+  "name": "fireguard_alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "topics": "fireguard/alerts",
+        "options": {
+          "jsonParseBody": true
+        }
+      },
+      "type": "n8n-nodes-base.mqttTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "55e38ea5-5a23-4ef1-a022-a499ad3240dc",
+      "name": "MQTT Trigger",
+      "credentials": {
+        "mqtt": {
+          "id": "erfRTEH4Np0CObZN",
+          "name": "MQTT account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const e = $json.message;\nconst noms = { fire: 'feu', smoke: 'fumée' };\nconst classes = e.classes.map(c => noms[c] || c).join(' et ');\nconst heure = new Date(e.timestamp).toLocaleString('fr-FR', { timeZone: 'Africa/Casablanca' });\nconst confiance = Math.round(e.max_confidence * 100);\n\nconst texte =\n  `🔥 ALERTE FIREGUARD\\n` +\n  `Caméra : ${e.camera_id}\\n` +\n  `Détecté : ${classes}\\n` +\n  `Confiance max : ${confiance} %\\n` +\n  `Confirmé sur ${e.frames_confirmed} images sur ${e.window_size}\\n` +\n  `Heure : ${heure}\\n` +\n  `Événement : ${e.event_id}`;\n\nreturn {\n  json: {\n    event_id: e.event_id,\n    camera_id: e.camera_id,\n    texte,\n    evidence_image: e.evidence_image,\n    chemin_image: '/data/' + e.evidence_image,\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "9c3a875b-8255-4304-a836-d40fdb84938d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "const memoire = $getWorkflowStaticData('global');\nconst FENETRE_MS = 5 * 60 * 1000;\nconst maintenant = Date.now();\nconst sortie = [];\n\nfor (const item of $input.all()) {\n  const cam = item.json.camera_id;\n  const derniere = memoire[cam] || 0;\n  if (maintenant - derniere >= FENETRE_MS) {\n    memoire[cam] = maintenant;\n    sortie.push(item);\n  }\n}\n\nreturn sortie;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "fb5e39cd-1854-43dc-872e-32cdc99024f9",
+      "name": "Anti-spam"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/data/evidence/test.png",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        0
+      ],
+      "id": "a0503fae-7502-420f-865f-35f4b7a9adae",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "binaryData": true,
+        "additionalFields": {
+          "caption": "={{ $('Anti-spam').item.json.texte }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "e1220584-7f94-4bab-a652-b48caf72e798",
+      "name": "Send a photo message",
+      "webhookId": "231be2b7-c33e-44ad-958a-93854c0de877",
+      "credentials": {
+        "telegramApi": {
+          "id": "ypUebXe1RdIKwP9r",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.ALERT_EMAIL_FROM }}",
+        "toEmail": "={{ $env.ALERT_EMAIL_TO }}",
+        "subject": "=🔥 FireGuard : alerte {{ $('Anti-spam').item.json.camera_id }}",
+        "emailFormat": "text",
+        "text": "={{ $('Anti-spam').item.json.texte }}",
+        "options": {
+          "appendAttribution": false,
+          "attachments": "data"
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1040,
+        -144
+      ],
+      "id": "47b3dfc4-0820-4546-b495-39e71722ae60",
+      "name": "Send an Email",
+      "webhookId": "72344219-826b-4091-8abc-949e2476a950",
+      "credentials": {
+        "smtp": {
+          "id": "7ivgDLSFUo0r5EhV",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://api:8000/events/{{ $('Anti-spam').item.json.event_id }}/notified",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1264,
+        0
+      ],
+      "id": "ad68ed4a-705b-4dfa-a9e6-6fb5ee470658",
+      "name": "HTTP Request",
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "MQTT Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Anti-spam",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anti-spam": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a photo message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an Email": {
+      "main": [
+        []
+      ]
+    },
+    "Send a photo message": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6704a043-b9f3-4fd8-afd0-ae4e333511b0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2dd6d4373f4f1444ffbfca71d87c6eb5bc399cd7cf52be81f9d861a24911b328"
+  },
+  "id": "oyh0puRiO3vgQcgL",
+  "tags": []
+}
