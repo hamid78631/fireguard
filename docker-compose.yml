@@ -24,5 +24,6 @@ services:
       - "5678:5678"
     volumes:
       - n8n_data:/home/node/.n8n
+      - ./evidence:/data/evidence:ro
 volumes:
   n8n_data:
