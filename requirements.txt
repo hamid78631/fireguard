@@ -8,8 +8,8 @@ opencv-python==5.1.0.95
 
 
 # --- API (P3) : à décommenter quand l'étape 7 démarre ---
-# fastapi
-# uvicorn[standard]
+ fastapi==0.168.3
+ uvicorn[standard]==0.58.0
 
 # --- MQTT (P2, P3) : à décommenter quand l'étape 8 démarre ---
 
