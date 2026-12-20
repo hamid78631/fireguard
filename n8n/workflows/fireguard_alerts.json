@@ -52,7 +52,7 @@
     },
     {
       "parameters": {
-        "fileSelector": "/data/evidence/test.png",
+        "fileSelector": "={{ $json.chemin_image }}",
         "options": {}
       },
       "type": "n8n-nodes-base.readWriteFile",
@@ -207,7 +207,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "6704a043-b9f3-4fd8-afd0-ae4e333511b0",
+  "versionId": "043f31c8-6124-4ef2-ace7-9a96c8166932",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "2dd6d4373f4f1444ffbfca71d87c6eb5bc399cd7cf52be81f9d861a24911b328"
