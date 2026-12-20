@@ -1,0 +1,28 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: fireguard-mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      # Rend la configuration du projet accessible dans le conteneur, en lecture seule(read-only)
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+  api:
+    build: .
+    container_name: fireguard-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./evidence:/app/evidence
+      - ./src:/app/src
+    depends_on:
+      - mosquitto
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    container_name: fireguard-n8n
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+volumes:
+  n8n_data:
