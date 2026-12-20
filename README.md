@@ -231,6 +231,13 @@ Une fenêtre s'ouvre avec la webcam et des boîtes autour des objets. Touche `q`
 
 ---
 
+### 5.8 Lancer l’API, Mosquitto et n8n (P3)
+
+Prérequis : Docker Desktop doit être démarré. Depuis la racine du projet, construire l’image de l’API et démarrer les services :
+
+```powershell
+docker compose up --build -d
+
 ## 6. Données, modèles et vidéos
 
 Ces fichiers sont **trop lourds pour Git**. Voici où les trouver et **où exactement les ranger**.
@@ -420,12 +427,12 @@ model.train(resume=True)
 
 ### P3 — API, MQTT, Docker
 
-- [ ] `mosquitto/config/mosquitto.conf` et Mosquitto dans Docker.
-- [ ] `src/api/main.py` : les routes du §8.5.
-- [ ] `docker-compose.yml` : Mosquitto, API et n8n.
-- [ ] Tester l'API avec de **faux événements** sans attendre P2 (insérer des lignes SQLite à la main, publier sur MQTT à la main).
-- [ ] Tenir à jour la section 5 (Installation) de ce README.
-- **Rapport :** section « Architecture ».
+- [x] `mosquitto/config/mosquitto.conf` et Mosquitto dans Docker.
+- [x] `src/api/main.py` : routes du §8.5.
+- [x] `docker-compose.yml` : Mosquitto, API et n8n.
+- [x] Tester l’API avec un faux événement SQLite et publier un faux JSON sur MQTT.
+- [x] Tenir à jour la section 5 (Installation) de ce README.
+- [ ] Rapport : section « Architecture ».
 
 ### P4 — Alertes et évaluation
 
@@ -598,8 +605,8 @@ git switch -c feat/nom-de-la-tache
 | 4 | Dataset, entraînement, métriques | P1 | 🔄 presque fini : modèle v1 livré (test mAP50 0.742, seuil 0.30, voir §6.5) ; figures et partage du Drive à faire |
 | 5 | Filtre temporel + cooldown | P2 | ✅ fait : 9 tests ; valeurs finales de N et M à fixer avec P4 (voir §6.5) |
 | 6 | Preuves + journal SQLite | P2 | ✅ fait : image + clip, SQLite du §8.4 ; MQTT testé sans broker, test avec Mosquitto à l'intégration |
-| 7 | API FastAPI | P3 | ⏳ à faire |
-| 8 | MQTT + Docker Compose | P3 | ⏳ à faire |
+| 7 | API FastAPI | P3 | ✅ fait : routes du §8.5 vérifiées avec un événement factice |
+| 8 | MQTT + Docker Compose | P3 | ✅ fait : publication MQTT QoS 1 vérifiée ; Mosquitto, API et n8n démarrent avec Compose |
 | 9 | n8n + Telegram/email | P4 | ⏳ à faire |
 | 10 | Évaluation des faux positifs + rapport | P4 (+ tous) | ⏳ à faire |
 
