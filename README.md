@@ -394,10 +394,10 @@ model.train(resume=True)
 
 | Rôle | Membre | Blocs | Branches typiques |
 |---|---|---|---|
-| **P1 — Modèle de vision** | _à compléter_ | Étape 4 | `feat/dataset-split`, `feat/training` |
-| **P2 — Pipeline de détection** | _à compléter_ | Étapes 5 et 6 | `feat/temporal-filter`, `feat/evidence` |
-| **P3 — API, MQTT, Docker** | _à compléter_ | Étapes 7 et 8 | `feat/api`, `feat/mqtt-docker` |
-| **P4 — Alertes et évaluation** | _à compléter_ | Étapes 9 et 10 | `feat/n8n-alerts`, `feat/evaluation` |
+| **P1 — Modèle de vision** | Hamidou MAMOUDOU | Étape 4 | `feat/dataset-split`, `feat/training` |
+| **P2 — Pipeline de détection** | Ikram lehmaiti | Étapes 5 et 6 | `feat/temporal-filter`, `feat/evidence` |
+| **P3 — API, MQTT, Docker** | Moussa Siakite | Étapes 7 et 8 | `feat/api`, `feat/mqtt-docker` |
+| **P4 — Alertes et évaluation** | Youssef ait said| Étapes 9 et 10 | `feat/n8n-alerts`, `feat/evaluation` |
 
 ### P1 — Modèle de vision
 
