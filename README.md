@@ -436,12 +436,12 @@ model.train(resume=True)
 
 ### P4 — Alertes et évaluation
 
-- [ ] Créer le bot Telegram et définir les contacts. Le token va **uniquement** dans `.env` et dans les identifiants n8n.
-- [ ] Workflow n8n : MQTT → message Telegram avec photo + email → appel `POST /events/{id}/notified`.
-- [ ] Exporter le workflow dans `n8n/workflows/fireguard_alerts.json` (**sans identifiants**).
-- [ ] Collecter les vidéos de test (§6.4) et remplir `data/videos/ground_truth.csv` (§8.6).
-- [ ] `src/evaluation/evaluate_events.py` : métriques du §8.7, **avec et sans** filtre temporel.
-- **Rapport :** sections « Évaluation » et « Limites ».
+- [x] Créer le bot Telegram et définir les contacts. Le token va **uniquement** dans `.env` et dans les identifiants n8n.
+- [x] Workflow n8n : MQTT → message Telegram avec photo + email → appel `POST /events/{id}/notified`.
+- [x] Exporter le workflow dans `n8n/workflows/fireguard_alerts.json` (**sans identifiants**).
+- [x] Collecter les vidéos de test (§6.4) et remplir `data/videos/ground_truth.csv` (§8.6).
+- [x] `src/evaluation/evaluate_events.py` : métriques du §8.7, **avec et sans** filtre temporel.
+- **Rapport :** sections « Évaluation » et « Limites » (`docs/report/evaluation_limites.md`).
 
 ---
 
@@ -607,8 +607,8 @@ git switch -c feat/nom-de-la-tache
 | 6 | Preuves + journal SQLite | P2 | ✅ fait : image + clip, SQLite du §8.4 ; MQTT testé sans broker, test avec Mosquitto à l'intégration |
 | 7 | API FastAPI | P3 | ✅ fait : routes du §8.5 vérifiées avec un événement factice |
 | 8 | MQTT + Docker Compose | P3 | ✅ fait : publication MQTT QoS 1 vérifiée ; Mosquitto, API et n8n démarrent avec Compose |
-| 9 | n8n + Telegram/email | P4 | ⏳ à faire |
-| 10 | Évaluation des faux positifs + rapport | P4 (+ tous) | ⏳ à faire |
+| 9 | n8n + Telegram/email | P4 | ✅ fait : test bout en bout validé (MQTT → image dynamique → Telegram + Email → `notified=1`, anti-spam vérifié) ; PR #7 et bloc `environment:` de `docker-compose.yml` à fusionner |
+| 10 | Évaluation des faux positifs + rapport | P4 (+ tous) | ✅ fait (P4) : 25 vidéos évaluées (`docs/figures/eval_*.csv`, graphiques) et sections « Évaluation » / « Limites » rédigées (`docs/report/evaluation_limites.md`) |
 
 **Date de rendu : _à compléter_**
 

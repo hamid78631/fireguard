@@ -19,3 +19,6 @@ paho-mqtt==2.2.0
 # --- Configuration ---
 
 python-dotenv==1.2.4
+
+# --- Evaluation / Graphiques (P4) ---
+matplotlib==3.11.2

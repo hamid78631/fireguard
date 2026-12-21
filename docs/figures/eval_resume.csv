@@ -1,0 +1,9 @@
+mode,groupe,videos,duree_h,videos_danger,detectees,manquees,rappel,fausses_alertes,fausses_par_heure,delai_moyen_s,delai_median_s
+avec_filtre,toutes,25,0.218,15,15,0,1.0,5,22.93,2.81,0.23
+avec_filtre,fire,10,0.092,10,10,0,1.0,0,0.0,0.71,0.23
+avec_filtre,smoke,5,0.051,5,5,0,1.0,0,0.0,7.01,0.23
+avec_filtre,negative,10,0.075,0,0,0,,5,66.67,,
+sans_filtre,toutes,25,0.218,15,14,1,0.933,6,27.52,2.59,0.0
+sans_filtre,fire,10,0.092,10,9,1,0.9,1,10.89,0.26,0.0
+sans_filtre,smoke,5,0.051,5,5,0,1.0,0,0.0,6.77,0.0
+sans_filtre,negative,10,0.075,0,0,0,,5,66.67,,
