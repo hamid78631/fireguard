@@ -41,6 +41,15 @@ L'évaluation a été réalisée avec le modèle de référence `models/fireguar
 
 **Observation clé sur `fire/fire_01_cuisine.mp4`** : en mode **sans filtre (`1/1`)**, deux faux positifs isolés surviennent à `0,48 s` et `0,52 s` (avant `debut_s = 0,6 s`), déclenchant une **fausse alerte** et activant le `cooldown = 300 s`, ce qui masque ensuite la vraie détection du feu. Le **filtre temporel `8/10`** ignore ces deux images isolées, déclenche la vraie alerte à `0,84 s` (**délai : 0,24 s**) et atteint **100 % de rappel**.
 
+#### Avec `cooldown = 10 s` (mesure intermédiaire)
+
+| Mode | Détectées | Rappel | Fausses alertes | FA / heure | Délai moyen (s) | Délai médian (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| **Avec filtre (`8/10`)** | **15/15** | 1,000 | **14** *(0 `fire`, 14 `negative`)* | **64,20** | **2,81** | 0,23 |
+| **Sans filtre (`1/1`)** | 15/15 | 1,000 | **18** *(1 `fire`, 17 `negative`)* | **82,55** | 3,08 | 0,00 |
+
+Avec un cooldown court de `10 s`, le filtre temporel `8/10` réduit déjà les fausses alertes de **22,2 %** (`18 → 14`) et évite le faux positif de `fire_01_cuisine.mp4` qui retarde la vraie alerte.
+
 #### Sans cooldown (`cooldown = 0 s`) — impact brut du filtre temporel
 
 Le `cooldown = 300 s` limite mécaniquement à **1 alerte par vidéo** (car les clips durent entre 12,5 s et 86,4 s). En rejouant les détections en cache **sans cooldown**, on observe l'effet brut du filtre temporel :
@@ -128,3 +137,12 @@ Les **5 autres vidéos** provoquent des détections persistantes que le filtre t
 - **Performances par classe et changement de domaine** : comme documenté par P1 (§6.5 du `README.md`), la fumée (`mAP50 = 0,803`) est mieux détectée que le feu (`mAP50 = 0,680`). Le modèle ayant surtout été entraîné sur des incendies extérieurs de grande ampleur, il généralise moins bien aux petits foyers contrôlés ou aux images filmées sur un écran.
 - **Durée limitée du corpus** : les 25 vidéos totalisent **13,08 minutes** (`0,218 h`), ce qui rend l'extrapolation « par heure » sensible à une seule fausse alerte (+4,6 FA/h). Un test sur plusieurs heures de vidéos continues de vidéosurveillance serait nécessaire pour une estimation industrielle.
 - **Usage exclusivement pédagogique** : FireGuard ne dispose d'aucune certification incendie, ne mesure ni température ni gaz (CO, fumée réelle) et dépend d'une caméra, d'une alimentation et d'un réseau fonctionnels.
+
+---
+
+## 3. Crédits et sources
+
+- **Dataset d'entraînement D-Fire** : https://github.com/gaiasd/DFireDataset (citer l'article de référence indiqué dans le README officiel du dépôt).
+- **Sources des images `PublicDataset` intégrées dans D-Fire** : **HPWREN** (UC San Diego), **Center for Wildfire Research** (FESB, Université de Split) et **FireNet** (Jadon et al., 2019).
+- **Vidéos de test (`data/videos/ground_truth.csv`)** : **Pexels** (24 vidéos) et **Pixabay** (`fire/fire_03_voiture.mp4`).
+- **Framework de détection** : **Ultralytics YOLO** (https://docs.ultralytics.com).
