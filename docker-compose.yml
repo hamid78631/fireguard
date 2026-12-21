@@ -22,6 +22,14 @@ services:
     container_name: fireguard-n8n
     ports:
       - "5678:5678"
+    environment:
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID}
+      - ALERT_EMAIL_TO=${ALERT_EMAIL_TO}
+      - ALERT_EMAIL_FROM=${ALERT_EMAIL_FROM}
+      - GENERIC_TIMEZONE=Africa/Casablanca
+      - TZ=Africa/Casablanca
+      - N8N_RESTRICT_FILE_ACCESS_TO=/data
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
     volumes:
       - n8n_data:/home/node/.n8n
       - ./evidence:/data/evidence:ro

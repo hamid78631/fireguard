@@ -237,6 +237,7 @@ Prérequis : Docker Desktop doit être démarré. Depuis la racine du projet, co
 
 ```powershell
 docker compose up --build -d
+```
 
 ## 6. Données, modèles et vidéos
 
